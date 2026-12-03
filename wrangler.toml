@@ -9,7 +9,8 @@ database_id = "14a5858a-7075-4321-8e4a-c0dddf72dd81"
 
 [vars]
 # Your site's origin(s), comma-separated. Scheme and host only: no path, no trailing slash.
-ALLOWED_ORIGINS = "https://eddmund-j-c-a.github.io"
+# To use the Chronicle add-on (its pages have the origin "null"), add it:  "https://YOURNAME.github.io,null"
+ALLOWED_ORIGINS = "https://eddmund-j-c-a.github.io,null"
 
 [triggers]
 # Hourly check for scheduled credit grants and key delivery.
