@@ -109,9 +109,13 @@ function mount(root, o) {
   const pathOf = id => { const p = []; let x = id, n = 0; while (x && map.get(x) && n++ < 50) { p.unshift(map.get(x)); x = par(map.get(x)); } return p; };
   const fromHash = () => { const m = /^#\/([a-f0-9]{8,32})$/.exec(location.hash); return m && map.get(m[1]) && map.get(m[1]).kind === 'folder' ? m[1] : null; };
 
+  let loadSeq = 0;   /* only the newest load may update the screen, so a slow older answer can never undo a newer change */
   async function load() {
-    try { items = await drive.list(); map = new Map(items.map(i => [i.id, i])); cwd = fromHash(); }
-    catch (e) { items = []; map = new Map(); msg('Could not load your files: ' + e.message); }
+    const my = ++loadSeq; let got;
+    try { got = await drive.list(); }
+    catch (e) { if (my !== loadSeq) return; items = []; map = new Map(); msg('Could not load your files: ' + e.message); render(); if (o.onLoad) o.onLoad(items); return; }
+    if (my !== loadSeq) return;
+    items = got; map = new Map(items.map(i => [i.id, i])); cwd = fromHash();
     render(); if (o.onLoad) o.onLoad(items);
   }
   const fmts = i => o.exportFormats ? o.exportFormats(i) : [['native', 'Original file (' + (EXT[i.kind] || '') + ')']];
